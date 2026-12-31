@@ -1,0 +1,6 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, tsconfig.json, vite.config.ts, vite.electron.config.ts, vitest.config.ts, playwright.config.ts, eslint.config.js, .prettierrc.json, .prettierignore, .gitignore, .gitattributes, Makefile"
+  }
+}
