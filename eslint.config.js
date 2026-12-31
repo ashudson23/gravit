@@ -32,6 +32,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
     // Injected into the old app's page as plain JavaScript.
     files: [
       "parity/support/old-harness.js",

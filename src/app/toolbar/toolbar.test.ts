@@ -61,6 +61,10 @@ describe("Toolbar", () => {
       "section compound-section action-section",
       "section compound-section export-section",
     ]);
+    const groupButtons = find(".group-section").children.map((c) =>
+      c.children[0]?.getAttribute("data-title"),
+    );
+    expect(groupButtons).toEqual(["Group", "Ungroup", "Create Compound Shape", "Divide", "Clip"]);
   });
 
   it("builds an action button with data-action, title, icon and the processing span", () => {

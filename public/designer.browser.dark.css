@@ -303,6 +303,10 @@ table {
   content: "\e005";
 }
 
+.gravit-icon-divide:before {
+  content: "\e0c5";
+}
+
 .gravit-icon-addlayer:before {
   content: "\e01a";
 }

@@ -129,14 +129,14 @@
       "ok": [
         {
           "tag": "FFTM",
-          "offset": 17100,
+          "offset": 17152,
           "compression": "WOFF",
           "compressedLength": 26,
           "length": 28
         },
         {
           "tag": "GDEF",
-          "offset": 17068,
+          "offset": 17120,
           "compression": "WOFF",
           "compressedLength": 29,
           "length": 30
@@ -152,22 +152,22 @@
           "tag": "cmap",
           "offset": 684,
           "compression": "WOFF",
-          "compressedLength": 225,
-          "length": 546
+          "compressedLength": 229,
+          "length": 554
         },
         {
           "tag": "gasp",
-          "offset": 17060,
+          "offset": 17112,
           "compression": false,
           "compressedLength": 8,
           "length": 8
         },
         {
           "tag": "glyf",
-          "offset": 1248,
+          "offset": 1256,
           "compression": "WOFF",
-          "compressedLength": 14354,
-          "length": 22972
+          "compressedLength": 14393,
+          "length": 23032
         },
         {
           "tag": "head",
@@ -187,15 +187,15 @@
           "tag": "hmtx",
           "offset": 484,
           "compression": "WOFF",
-          "compressedLength": 197,
-          "length": 342
+          "compressedLength": 198,
+          "length": 344
         },
         {
           "tag": "loca",
-          "offset": 912,
+          "offset": 916,
           "compression": false,
-          "compressedLength": 336,
-          "length": 336
+          "compressedLength": 338,
+          "length": 338
         },
         {
           "tag": "maxp",
@@ -206,17 +206,17 @@
         },
         {
           "tag": "name",
-          "offset": 15604,
+          "offset": 15652,
           "compression": "WOFF",
           "compressedLength": 230,
           "length": 489
         },
         {
           "tag": "post",
-          "offset": 15836,
+          "offset": 15884,
           "compression": "WOFF",
-          "compressedLength": 1222,
-          "length": 2163
+          "compressedLength": 1225,
+          "length": 2165
         }
       ]
     },
@@ -225,31 +225,31 @@
         {
           "tag": "FFTM",
           "checksum": 2326059840,
-          "offset": 27348,
+          "offset": 27424,
           "length": 28,
           "compression": false
         },
-        { "tag": "GDEF", "checksum": 2687149, "offset": 27316, "length": 30, "compression": false },
+        { "tag": "GDEF", "checksum": 2687149, "offset": 27392, "length": 30, "compression": false },
         { "tag": "OS/2", "checksum": 798641468, "offset": 344, "length": 86, "compression": false },
         {
           "tag": "cmap",
-          "checksum": 1352544173,
+          "checksum": 303583158,
           "offset": 776,
-          "length": 568,
+          "length": 576,
           "compression": false
         },
         {
           "tag": "gasp",
           "checksum": 4294901763,
-          "offset": 27308,
+          "offset": 27384,
           "length": 8,
           "compression": false
         },
         {
           "tag": "glyf",
-          "checksum": 2271899354,
-          "offset": 1680,
-          "length": 22972,
+          "checksum": 2647762313,
+          "offset": 1692,
+          "length": 23032,
           "compression": false
         },
         { "tag": "head", "checksum": 327773188, "offset": 220, "length": 54, "compression": false },
@@ -258,29 +258,29 @@
           "tag": "hmtx",
           "checksum": 375065947,
           "offset": 432,
-          "length": 342,
+          "length": 344,
           "compression": false
         },
         {
           "tag": "loca",
-          "checksum": 3218920372,
-          "offset": 1344,
-          "length": 336,
+          "checksum": 3973632948,
+          "offset": 1352,
+          "length": 338,
           "compression": false
         },
-        { "tag": "maxp", "checksum": 16515462, "offset": 312, "length": 32, "compression": false },
+        { "tag": "maxp", "checksum": 16580998, "offset": 312, "length": 32, "compression": false },
         {
           "tag": "name",
           "checksum": 871056402,
-          "offset": 24652,
+          "offset": 24724,
           "length": 489,
           "compression": false
         },
         {
           "tag": "post",
-          "checksum": 1080545115,
-          "offset": 25144,
-          "length": 2163,
+          "checksum": 3528146480,
+          "offset": 25216,
+          "length": 2165,
           "compression": false
         }
       ]
@@ -410,9 +410,9 @@
   "noCmap": { "error": "Font doesn't contain known CMAP table." },
   "noOutlines": { "error": "Font doesn't contain TrueType or CFF outlines." },
   "dataView": { "ok": { "numGlyphs": 938, "unitsPerEm": 2048 } },
-  "numGlyphsClamp": { "ok": { "maxp": 172, "numGlyphs": 172, "glyphs": 172 } },
+  "numGlyphsClamp": { "ok": { "maxp": 173, "numGlyphs": 173, "glyphs": 173 } },
   "woff": {
-    "numGlyphs": 167,
+    "numGlyphs": 168,
     "outlinesFormat": "truetype",
     "unitsPerEm": 512,
     "family": { "en": "gravit-designer" },

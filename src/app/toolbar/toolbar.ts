@@ -92,6 +92,7 @@ export const ToolbarActionIds = {
   Group: "modify.group",
   Split: "modify.split",
   Merge: "modify.merge",
+  Divide: "modify.divide",
   Clip: "modify.clip",
   CreateSymbol: "modify.createsymbol",
   ConvertToPath: "modify.converttopath",
@@ -426,6 +427,10 @@ export class Toolbar {
         label: text("GToolbar", "text.merge"),
         menu: this._createMergeMenu(),
         split: true,
+      }),
+      this._createLabelButton({
+        action: action(ToolbarActionIds.Divide),
+        label: text("GToolbar", "text.divide"),
       }),
       this._createLabelButton({
         action: action(ToolbarActionIds.Clip),

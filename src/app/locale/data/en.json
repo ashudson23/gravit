@@ -1819,6 +1819,11 @@
       },
       "GDeleteAction": { "title": "Delete" },
       "GDeselectAllAction": { "title": "Deselect All" },
+      "GDivideAction": {
+        "title": "Divide Selection",
+        "tooltip-title": "Divide",
+        "tooltip-description": "Split overlapping elements into separate shapes."
+      },
       "GDistributeAction": {
         "title.horizontal": "Distribute Horizontally",
         "title.vertical": "Distribute Vertically",
@@ -3335,6 +3340,7 @@
         "text.split": "Ungroup",
         "text.zoom": "Zoom",
         "text.merge": "Create Compound Shape",
+        "text.divide": "Divide",
         "text.zoom-button-tooltip-title": "Zoom",
         "text.undoList-button-tooltip-title": "Extended undo list",
         "text.undoList-button-tooltip-description": "See a list of actions performed lately to roll back to an older version of your design.<br/>",

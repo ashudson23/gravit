@@ -9,15 +9,15 @@
       "unitsPerEm": 512,
       "ascender": 513,
       "descender": 0,
-      "numGlyphs": 167,
+      "numGlyphs": 168,
       "numberOfHMetrics": 4,
-      "glyphsLength": 167,
+      "glyphsLength": 168,
       "tableKeys": ["os2", "cmap", "head", "hhea", "maxp", "post", "name"]
     },
     "head": {
       "version": 1,
       "fontRevision": 1,
-      "checkSumAdjustment": 3309618870,
+      "checkSumAdjustment": 2546022858,
       "magicNumber": 1594834165,
       "flags": 11,
       "unitsPerEm": 512,
@@ -50,7 +50,7 @@
     },
     "maxp": {
       "version": 1,
-      "numGlyphs": 167,
+      "numGlyphs": 168,
       "maxPoints": 387,
       "maxContours": 19,
       "maxCompositePoints": 0,
@@ -109,30 +109,18 @@
       "maxMemType42": 0,
       "minMemType1": 0,
       "maxMemType1": 0,
-      "numberOfGlyphs": 167,
+      "numberOfGlyphs": 168,
       "namesLength": 163,
       "namesHash": "a97bd9c078e8edab3e7b5ba4dc962ad017b5c0fa98c47f89151445b7a47e7f1c",
-      "glyphNameIndexHash": "928e1ad6c2ccc0fb7b816c007716297fd07e23905572066143bb2486e837f528"
+      "glyphNameIndexHash": "3d14da2708c41ed445a9ddad7c555243135ad50c88dde6427d2536db587d1ee3"
     },
     "name": {
-      "fontFamily": {
-        "en": "gravit-designer"
-      },
-      "fontSubfamily": {
-        "en": "designer"
-      },
-      "uniqueID": {
-        "en": "FontForge 2.0 : gravit-designer : 23-6-2019"
-      },
-      "fullName": {
-        "en": "gravit-designer"
-      },
-      "version": {
-        "en": "Version 1.0"
-      },
-      "postScriptName": {
-        "en": "gravit-designer"
-      }
+      "fontFamily": { "en": "gravit-designer" },
+      "fontSubfamily": { "en": "designer" },
+      "uniqueID": { "en": "FontForge 2.0 : gravit-designer : 23-6-2019" },
+      "fullName": { "en": "gravit-designer" },
+      "version": { "en": "Version 1.0" },
+      "postScriptName": { "en": "gravit-designer" }
     },
     "names": true,
     "meta": null,
@@ -141,11 +129,11 @@
       "version": 0,
       "numTables": 3,
       "format": 4,
-      "length": 278,
+      "length": 286,
       "language": 0,
-      "segCount": 30,
-      "mappedCount": 165,
-      "mapHash": "5b8734dc4f8f3c5138503fbf4090554ad04bec000ea822bd129e85b3a3dba870"
+      "segCount": 31,
+      "mappedCount": 166,
+      "mapHash": "68b8c3b1ef9786da1ec595d3527bcea03443f7725a0c2b8e829eb6203723fe5f"
     },
     "lookups": {
       "0": 0,
@@ -840,13 +828,13 @@
         "leftSideBearing": 0,
         "glyphIndexToName": "share"
       },
-      "166": {
-        "name": "unlinked",
-        "unicode": 57354,
-        "unicodes": [57354],
+      "167": {
+        "name": "divide",
+        "unicode": 57541,
+        "unicodes": [57541],
         "advanceWidth": 512,
         "leftSideBearing": 0,
-        "glyphIndexToName": "unlinked"
+        "glyphIndexToName": "divide"
       }
     },
     "nameLookups": {
@@ -872,15 +860,15 @@
       "unitsPerEm": 512,
       "ascender": 513,
       "descender": 0,
-      "numGlyphs": 167,
+      "numGlyphs": 168,
       "numberOfHMetrics": 4,
-      "glyphsLength": 167,
+      "glyphsLength": 168,
       "tableKeys": ["os2", "cmap", "head", "hhea", "maxp", "post", "name"]
     },
     "head": {
       "version": 1,
       "fontRevision": 1,
-      "checkSumAdjustment": 1006147548,
+      "checkSumAdjustment": 2338782812,
       "magicNumber": 1594834165,
       "flags": 11,
       "unitsPerEm": 512,
@@ -913,7 +901,7 @@
     },
     "maxp": {
       "version": 1,
-      "numGlyphs": 167,
+      "numGlyphs": 168,
       "maxPoints": 387,
       "maxContours": 19,
       "maxCompositePoints": 0,
@@ -972,30 +960,18 @@
       "maxMemType42": 0,
       "minMemType1": 0,
       "maxMemType1": 0,
-      "numberOfGlyphs": 167,
+      "numberOfGlyphs": 168,
       "namesLength": 163,
       "namesHash": "9487a056bff01fc5335ccf26bca49bd3f441da48602f49b227a897523196afdc",
-      "glyphNameIndexHash": "ba578b0e7c829abc089021f7724797ac0ae92ad5f6be73d42225eac156c14e9b"
+      "glyphNameIndexHash": "e0e80aa9ede332dfc8b778159ac33527340a389a83b0ab3499bb24856a51b602"
     },
     "name": {
-      "fontFamily": {
-        "en": "gravit-designer"
-      },
-      "fontSubfamily": {
-        "en": "designer"
-      },
-      "uniqueID": {
-        "en": "FontForge 2.0 : gravit-designer : 23-6-2019"
-      },
-      "fullName": {
-        "en": "gravit-designer"
-      },
-      "version": {
-        "en": "Version 1.0"
-      },
-      "postScriptName": {
-        "en": "gravit-designer"
-      }
+      "fontFamily": { "en": "gravit-designer" },
+      "fontSubfamily": { "en": "designer" },
+      "uniqueID": { "en": "FontForge 2.0 : gravit-designer : 23-6-2019" },
+      "fullName": { "en": "gravit-designer" },
+      "version": { "en": "Version 1.0" },
+      "postScriptName": { "en": "gravit-designer" }
     },
     "names": true,
     "meta": null,
@@ -1004,11 +980,11 @@
       "version": 0,
       "numTables": 3,
       "format": 4,
-      "length": 256,
+      "length": 264,
       "language": 0,
-      "segCount": 30,
-      "mappedCount": 165,
-      "mapHash": "296764ffefcefe2e4e00fe1a38af680bd9fca8dd1802d70ca0f012e79ca7b162"
+      "segCount": 31,
+      "mappedCount": 166,
+      "mapHash": "260ca8062a180c313a262c9d3488b512027798a5c560b6773b75816459fb0d26"
     },
     "lookups": {
       "0": 0,
@@ -1703,13 +1679,13 @@
         "leftSideBearing": 0,
         "glyphIndexToName": "stroke"
       },
-      "166": {
-        "name": "undo-1",
-        "unicode": 57590,
-        "unicodes": [57590],
+      "167": {
+        "name": "divide",
+        "unicode": 57541,
+        "unicodes": [57541],
         "advanceWidth": 512,
         "leftSideBearing": 0,
-        "glyphIndexToName": "undo-1"
+        "glyphIndexToName": "divide"
       }
     },
     "nameLookups": {

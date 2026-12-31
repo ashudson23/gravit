@@ -296,6 +296,7 @@ export const ACTION_TABLE: readonly Registration<Action>[] = [
   ),
   entry("GGroupAction", "a811", M + "group-action.ts", "GroupAction"),
   entry("GClipAction", "a809", M + "clip-action.ts", "ClipAction"),
+  entry("GDivideAction", "custom", M + "divide-action.ts", "DivideAction"),
   entry("GSplitAction", "a870", M + "split-action.ts", "SplitAction"),
   entry("GMaskWithShapeAction", "a1181", M + "mask-with-shape-action.ts", "MaskWithShapeAction"),
   entry("GCropAction", "a1310", M + "crop-action.ts", "CropAction"),
