@@ -15,6 +15,7 @@ import {
   type LoadCallbacks,
   type ResolveCallbacks,
 } from "./fonts-provider.ts";
+import { withBaseUrl } from "../base-url.ts";
 import { containerOrNull, designerOrNull } from "../shell/globals.ts";
 import { parsePreviewSvg, type PreviewCallback, type PreviewFamily } from "./font-preview.ts";
 
@@ -93,13 +94,11 @@ export class WebFontsProvider extends FontsProvider {
       if (!(families[10 * batch] as PreviewFamily).cachedPreview) fetching = true;
       if (!fetching) continue;
       const request = new XMLHttpRequest();
-      request.open(
-        "GET",
-        (containerOrNull()?.getRootPath() ?? "") +
-          "/assets/data/google_previews/previews" +
-          batch +
-          ".json",
-      );
+      const root = containerOrNull()?.getRootPath() ?? "";
+      const url = root
+        ? `${root}/assets/data/google_previews/previews${batch}.json`
+        : withBaseUrl(`assets/data/google_previews/previews${batch}.json`);
+      request.open("GET", url);
       request.onload = function () {
         if (!(this.status >= 200 && this.status < 300)) return;
         let svgs: string[];
@@ -141,7 +140,10 @@ export class WebFontsProvider extends FontsProvider {
     const root = containerOrNull()?.getRootPath() ?? "";
     const app = designerOrNull();
     const version = app ? app.getVersion() : ~~(1e4 * Math.random());
-    request.open("GET", root + "/assets/data/googlefonts.json?" + version);
+    const url = root
+      ? `${root}/assets/data/googlefonts.json?${version}`
+      : withBaseUrl(`assets/data/googlefonts.json?${version}`);
+    request.open("GET", url);
     request.onload = () => {
       if (request.status >= 200 && request.status < 300) {
         this._initialized = true;

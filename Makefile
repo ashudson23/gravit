@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build start test lint typecheck font-append font-append-dry font-sync font-test font-update
+.PHONY: help dev build build-pages start test lint typecheck font-append font-append-dry font-sync font-test font-update sim
 
 ##@ gravit
 
@@ -14,6 +14,9 @@ dev: ## start vite dev server
 
 build: ## build client bundle to dist/
 	npm run build:client
+
+build-pages: ## build static github pages bundle (with assets/ & docs/) to dist/
+	npm run build:pages
 
 start: ## start local server (http://localhost:3100)
 	npm start
@@ -42,3 +45,9 @@ font-test: ## run opentype font tests
 	node ./node_modules/vitest/vitest.mjs run src/engine/text/opentype/opentype.test.ts src/engine/text/opentype/tables/font-tables.test.ts src/engine/text/fonts/open-type-font.test.ts
 
 font-update: font-append font-sync font-test ## append export.ttf, sync fixtures, and run font tests
+
+##@ ghpages
+
+sim: ## simulate ghpages http://localhost:8080/gravit/
+	docker run --rm -p 8080:80 -v "$(CURDIR)/dist:/usr/share/nginx/html/gravit:ro" nginx:alpine
+

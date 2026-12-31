@@ -53,6 +53,7 @@
     "dev": "vite",
     "build": "npm run build:client && npm run build:electron",
     "build:client": "tsc -p tsconfig.json && vite build",
+    "build:pages": "cross-env VITE_BASE=/gravit/ VITE_COPY_STATIC=true vite build",
     "build:electron": "vite build --config vite.electron.config.ts",
     "start": "node server/main.ts",
     "electron": "npm run build && electron .",

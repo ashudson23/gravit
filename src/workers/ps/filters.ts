@@ -22,6 +22,7 @@
 // DCTDecode decodes through the page (waitForResponse "jpeg", see
 // ./jpeg.ts). The old filter asked for as many bytes as its reader guessed
 // and skipped every fourth byte when alpha was requested (BUG-008).
+import { decodeJpegComponents } from "../../engine/color/jpeg-image.ts";
 import type { PSCore } from "./core.ts";
 import { jpegComponentCount, rgbaToComponents } from "./jpeg.ts";
 import { BitsReader } from "./core.ts";
@@ -309,6 +310,18 @@ export function createFilters(core: PSCore): PSPlainRecord {
         if (requested || !size) return;
         while (!source.isEOF()) jpeg += source.getChar();
         requested = true;
+        if (typeof Atomics === "undefined" || typeof SharedArrayBuffer === "undefined") {
+          const raw = new Uint8Array(jpeg.length);
+          for (let i = 0; i < jpeg.length; i++) {
+            raw[i] = jpeg.charCodeAt(i) & 0xff;
+          }
+          samples = decodeJpegComponents(raw);
+          if (!samples) {
+            core.toGravit("error", ["02"]);
+          }
+          index = 0;
+          return;
+        }
         let base64: string;
         try {
           base64 = btoa(jpeg);

@@ -1,4 +1,5 @@
 // Old: designer.browser.dev.js module 1622 (the Help menu links).
+import { withBaseUrl } from "../../base-url.ts";
 import { Category } from "../category.ts";
 
 /** One Help menu link: GOpenLinkAction gets one of these. */
@@ -26,7 +27,7 @@ export const HELP_LINKS: readonly HelpLink[] = [
   },
   {
     name: "user-guide",
-    link: "/docs/index.html",
+    link: withBaseUrl("docs/index.html"),
     category: Category.CATEGORY_HELP_LEARN,
     group: "help/learn",
   },

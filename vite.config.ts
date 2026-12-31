@@ -56,7 +56,7 @@ function sharedFolders(): Plugin {
   };
 }
 
-function featureFlagsHtml(features: AppFeatures): Plugin {
+function featureFlagsHtml(features: AppFeatures, base: string): Plugin {
   return {
     name: "gravit-feature-flags-html",
     transformIndexHtml: {
@@ -68,6 +68,13 @@ function featureFlagsHtml(features: AppFeatures): Plugin {
           inline.push(`window.__gdAppName = ${JSON.stringify(features.appName)};`);
         if (features.legacyIcon) inline.push("window.__gdLegacyIcon = true;");
         let out = html;
+        if (base !== "/") {
+          out = out
+            .replaceAll('"/designer.browser.', `"${base}designer.browser.`)
+            .replaceAll('"/brand/', `"${base}brand/`)
+            .replaceAll('"/manifest.json"', `"${base}manifest.json"`)
+            .replaceAll('"/favicon.ico"', `"${base}favicon.ico"`);
+        }
         if (features.appName) {
           out = out.replace(
             /<title>[^<]*<\/title>/,
@@ -83,11 +90,38 @@ function featureFlagsHtml(features: AppFeatures): Plugin {
   };
 }
 
+/** Copies `assets/` and `guide/` into `dist/` for standalone ghpages */
+function copyStaticAssets(enabled: boolean): Plugin {
+  return {
+    name: "gravit-copy-static-assets",
+    apply: "build",
+    closeBundle() {
+      if (!enabled) return;
+      const distDir = path.resolve(import.meta.dirname, "dist");
+      if (fs.existsSync(ASSETS_ROOT)) {
+        fs.cpSync(ASSETS_ROOT, path.join(distDir, "assets"), { recursive: true, force: true });
+      }
+      if (fs.existsSync(DOCS_ROOT)) {
+        fs.cpSync(DOCS_ROOT, path.join(distDir, "docs"), { recursive: true, force: true });
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const resolvedFeatures = resolveFeatures(APP_FEATURES, env);
+  const rawBase = env.VITE_BASE || "/";
+  const base = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+  const copyStatic = env.VITE_COPY_STATIC === "true";
   return {
-    plugins: [react(), sharedFolders(), featureFlagsHtml(resolvedFeatures)],
+    base,
+    plugins: [
+      react(),
+      sharedFolders(),
+      featureFlagsHtml(resolvedFeatures, base),
+      copyStaticAssets(copyStatic),
+    ],
     build: {
       outDir: "dist",
       // "assets" is taken by the shared image/font folder.

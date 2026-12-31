@@ -1,11 +1,15 @@
 // The messages of the PDF export worker (old public/pdfexport.worker.js).
 
+const rawBase = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL;
+const base = rawBase && rawBase.length ? rawBase : "/";
+const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+
 /**
  * Where the worker loads the CMYK profile from. The old worker resolved
  * "assets/data/icc/" against its own URL at the site root; the bundled
- * worker lives under /bundle/, so the path is absolute.
+ * worker lives under /bundle/, so the path is resolved from Vite's base URL.
  */
-export const ICC_PROFILE_BASE = "/assets/data/icc/";
+export const ICC_PROFILE_BASE = `${normalizedBase}assets/data/icc/`;
 
 export interface RasterRequest {
   uuid: string;

@@ -6,6 +6,7 @@
  * the page shadow on the canvas (the view repaints after the switch).
  */
 import { EditorPaintConfiguration } from "../../editor/editor-paint-configuration.ts";
+import { withBaseUrl } from "../base-url.ts";
 import { DARK_SCHEME_QUERY, isDefaultTheme, themeLink } from "../themes/theme.ts";
 
 /** The id of the accent stylesheet link index.html's script adds. */
@@ -21,7 +22,7 @@ export function themeOfHref(themeHref: string): string {
 
 /** "/brand/accent.dark.css" for the dark theme. */
 export function accentHref(theme: string): string {
-  return `/brand/accent.${theme}.css`;
+  return withBaseUrl(`brand/accent.${theme}.css`);
 }
 
 /**

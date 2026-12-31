@@ -2200,7 +2200,9 @@ export class Designer extends EventTarget {
       !!container &&
       (container.getRuntime() === (Runtime.Browser as string) ||
         container.getRuntime() === (Runtime.PWA as string));
-    if (browser && saveToSessionHistory) window.history.pushState(null, "Title", "/");
+    if (browser && saveToSessionHistory) {
+      window.history.pushState(null, "Title", window.location.pathname || "/");
+    }
     const active = this._windows ? this._windows.getActiveWindow() : null;
     if (active) title = active.getTitle() + " - ";
     bumpShellVersion();

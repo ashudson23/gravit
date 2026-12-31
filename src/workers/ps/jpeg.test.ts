@@ -163,6 +163,34 @@ describe("DCTDecode", () => {
   it("delivers an RGB JPEG's samples without the alpha bytes", () => {
     expect(read(frame(3), 6)).toEqual([10, 20, 30, 40, 50, 60]);
   });
+
+  it("decodes RGB, gray, and CMYK JPEGs in-worker without SharedArrayBuffer", () => {
+    vi.stubGlobal("SharedArrayBuffer", undefined);
+    for (const epsFile of ["image-dct-rgb.eps", "image-dct-gray.eps", "image-dct-cmyk.eps"]) {
+      const program = latin1(epsFile);
+      const { interpreter, messages } = start(() => null, program, 1000);
+      interpreter.run();
+      expect(
+        messages.filter((m) => m.func === "jpeg"),
+        epsFile,
+      ).toEqual([]);
+      expect(
+        messages.filter((m) => m.func === "error"),
+        epsFile,
+      ).toEqual([]);
+      const draw = messages.find((m) => m.func === "drawImage");
+      expect(draw?.data[0], epsFile).toBe(80);
+      expect(draw?.data[1], epsFile).toBe(60);
+    }
+
+    const { interpreter, messages } = start(
+      () => null,
+      `%!PS\ncurrentfile /ASCII85Decode filter /DCTDecode filter 4 string readstring\n${ascii85("not-a-jpeg")}~>\npop pop\n`,
+      1000,
+    );
+    interpreter.run();
+    expect(messages.filter((m) => m.func === "error").map((m) => m.data)).toContainEqual(["02"]);
+  });
 });
 
 /** ASCII85 (without the `~>` end mark). */

@@ -120,7 +120,7 @@ html[data-branding="next"][data-gd-theme="dark"] {
 }
 
 html[data-branding="next"][data-legacy-icon="true"] {
-  --rd-mark: url("/assets/img/brand/logo.svg");
+  --rd-mark: url("../assets/img/brand/logo.svg");
 }
 
 /* ---- Header and menu bar ---- */

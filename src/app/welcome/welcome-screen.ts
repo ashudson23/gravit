@@ -27,6 +27,7 @@ import { Dialog } from "../dialogs/dialog.ts";
 import { Overlay } from "../dialogs/dialog-container.ts";
 import { Document } from "../document/document.ts";
 import { features } from "../features.ts";
+import { withBaseUrl } from "../base-url.ts";
 import { Runtime, type RecentDocument } from "../shell/container.ts";
 import { height, width } from "../shell/dom.ts";
 import { container, designer } from "../shell/globals.ts";
@@ -148,7 +149,10 @@ export class WelcomeScreen {
     if (!features.helpMenu) return [];
     const links = [
       { href: YOUTUBE_PLAYLIST, label: new LocaleKey("GOpenLinkAction", "title.tutorials") },
-      { href: "/docs/index.html", label: new LocaleKey("GOpenLinkAction", "title.user-guide") },
+      {
+        href: withBaseUrl("docs/index.html"),
+        label: new LocaleKey("GOpenLinkAction", "title.user-guide"),
+      },
     ];
     return links.map((link) => ({
       text: Locale.get(link.label) as string,
