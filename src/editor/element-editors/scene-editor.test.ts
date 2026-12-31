@@ -384,4 +384,90 @@ describe("GSceneEditor", () => {
       [scene, first, editor.getTransformBox()],
     ]);
   });
+
+  it("paints a ghost quad preview and expands getBBox while distort preview is set", () => {
+    const { editor } = setup();
+    const lines: unknown[][] = [];
+    let origin = new Point(0, 0);
+    const canvas = {
+      getOrigin: () => origin,
+      setOrigin: (p: Point) => void (origin = p),
+      strokeLine: (...args: unknown[]) => void lines.push(args.slice(0, 5)),
+    };
+    editor.setDistortPreview([
+      new Point(20, 0),
+      new Point(80, 0),
+      new Point(110, 120),
+      new Point(-10, 120),
+    ]);
+    editor.paint(new Transform(), { canvas, configuration: { multiPageView: false } } as never);
+    expect(lines).toHaveLength(4);
+    const box = editor.getBBox(new Transform()) as Rect;
+    expect(box.getX()).toBeLessThanOrEqual(-10);
+    expect(box.getX() + box.getWidth()).toBeGreaterThanOrEqual(110);
+    expect(box.getY() + box.getHeight()).toBeGreaterThanOrEqual(120);
+
+    lines.length = 0;
+    editor.setDistortPreview(null);
+    editor.paint(new Transform(), { canvas, configuration: { multiPageView: false } } as never);
+    expect(lines).toHaveLength(0);
+  });
+
+  it("invalidates previous and updated distort preview bounds when shrinking, resetting, clearing, or detaching", () => {
+    const { editor } = setup();
+    const invalidatedBoxes: (Rect | null)[] = [];
+    const baseRequestInvalidation = editor.requestInvalidation.bind(editor);
+    editor.requestInvalidation = (args?: unknown) => {
+      invalidatedBoxes.push(editor.getBBox(new Transform()));
+      baseRequestInvalidation(args);
+    };
+
+    const stretched: [Point, Point, Point, Point] = [
+      new Point(0, 0),
+      new Point(220, 0),
+      new Point(120, 150),
+      new Point(0, 150),
+    ];
+    const resetFrame: [Point, Point, Point, Point] = [
+      new Point(20, 30),
+      new Point(120, 30),
+      new Point(120, 80),
+      new Point(20, 80),
+    ];
+
+    editor.setDistortPreview(stretched);
+    expect(invalidatedBoxes).toHaveLength(1);
+    expect(
+      (invalidatedBoxes[0] as Rect).getX() + (invalidatedBoxes[0] as Rect).getWidth(),
+    ).toBeGreaterThanOrEqual(220);
+
+    invalidatedBoxes.length = 0;
+    editor.setDistortPreview(resetFrame);
+    expect(invalidatedBoxes).toHaveLength(2);
+    expect(
+      (invalidatedBoxes[0] as Rect).getX() + (invalidatedBoxes[0] as Rect).getWidth(),
+    ).toBeGreaterThanOrEqual(220);
+    expect(
+      (invalidatedBoxes[1] as Rect).getX() + (invalidatedBoxes[1] as Rect).getWidth(),
+    ).toBeLessThan(150);
+
+    invalidatedBoxes.length = 0;
+    editor.setDistortPreview(null);
+    expect(invalidatedBoxes).toHaveLength(1);
+    expect(
+      (invalidatedBoxes[0] as Rect).getX() + (invalidatedBoxes[0] as Rect).getWidth(),
+    ).toBeGreaterThanOrEqual(120);
+
+    invalidatedBoxes.length = 0;
+    editor.setDistortPreview(null);
+    expect(invalidatedBoxes).toHaveLength(0);
+
+    editor.setDistortPreview(stretched);
+    invalidatedBoxes.length = 0;
+    editor._detach();
+    expect(invalidatedBoxes).toHaveLength(1);
+    expect(
+      (invalidatedBoxes[0] as Rect).getX() + (invalidatedBoxes[0] as Rect).getWidth(),
+    ).toBeGreaterThanOrEqual(220);
+  });
 });

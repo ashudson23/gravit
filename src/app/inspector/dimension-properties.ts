@@ -12,6 +12,11 @@
 import { LocaleKey } from "../../engine/core/locale/locale-key.ts";
 import { Locale } from "../../engine/core/locale/locale.ts";
 import { formatNumber } from "../../engine/core/util.ts";
+import {
+  distortElements,
+  type DistortMode,
+  type DistortQuad,
+} from "../../engine/geometry/quad-distort.ts";
 import { Length } from "../../engine/math/length.ts";
 import { GMath } from "../../engine/math/math.ts";
 import { Point } from "../../engine/math/point.ts";
@@ -25,6 +30,7 @@ import { Symbol as SymbolNode } from "../../engine/scene/symbol.ts";
 import { Editor } from "../../editor/editor.ts";
 import { EditorOptions } from "../../editor/editor-options.ts";
 import { ElementEditor } from "../../editor/element-editors/element-editor.ts";
+import type { SceneEditor } from "../../editor/element-editors/scene-editor.ts";
 import { PointerTool } from "../../editor/tools/pointer-tool.ts";
 import { SelectTool } from "../../editor/tools/select-tool.ts";
 import { TouchTool } from "../../editor/touch/touch-tool.ts";
@@ -144,6 +150,11 @@ export class DimensionProperties extends Properties {
   _panel: HTMLElement | null = null;
   _toolbar: HTMLElement | null = null;
   _transformButton: HTMLButtonElement | null = null;
+  _distortButton: HTMLButtonElement | null = null;
+  _bilinearButton: HTMLButtonElement | null = null;
+  _distortPanel: HTMLElement | null = null;
+  _distortOverlay: Overlay | null = null;
+  _distortMode: DistortMode = "perspective";
   override _document: Document | null = null;
   _elements: TransformElement[] = [];
   _elementsBBox: Rect | null = null;
@@ -436,6 +447,37 @@ export class DimensionProperties extends Properties {
       }),
     );
 
+    const { panel: distortPanel, overlay: distortOverlay } = this._buildDistortOverlay();
+    this._distortPanel = distortPanel;
+    this._distortOverlay = distortOverlay;
+
+    const perspectiveButton = el("button", "transform-button") as HTMLButtonElement;
+    perspectiveButton.textContent = text("GDimensionProperties", "text.perspective");
+    perspectiveButton.addEventListener("click", (event) =>
+      this._openDistortOverlay(event, "perspective"),
+    );
+    attachRichTooltip(perspectiveButton, tooltip("distort-perspective-button", false));
+    this._distortButton = perspectiveButton;
+
+    const bilinearButton = el("button", "transform-button") as HTMLButtonElement;
+    bilinearButton.textContent = text("GDimensionProperties", "text.bilinear");
+    bilinearButton.addEventListener("click", (event) =>
+      this._openDistortOverlay(event, "bilinear"),
+    );
+    attachRichTooltip(bilinearButton, tooltip("distort-bilinear-button", false));
+    this._bilinearButton = bilinearButton;
+
+    panel.appendChild(
+      propertyRow(el("div"), {
+        label: text("GDimensionProperties", "text.distort"),
+        columns: [
+          { width: "44%", content: perspectiveButton },
+          { width: "12%" },
+          { width: "44%", content: bilinearButton },
+        ],
+      }),
+    );
+
     const anchorButton = (
       property: "hacr" | "vacr",
       icon: string,
@@ -584,6 +626,8 @@ export class DimensionProperties extends Properties {
   }
 
   override update(document: Document | null, elements: InspectedElements | null): boolean {
+    this._clearDistortPreview();
+    this._closeDistortOverlay();
     if (this._document) {
       const scene = sceneOf(this._document);
       scene.removeEventListener(GeometryChangeEvent, this._geometryChange, this);
@@ -1045,6 +1089,308 @@ export class DimensionProperties extends Properties {
 
   _getDelta(): Point {
     return new Point(0, 0);
+  }
+
+  _openDistortOverlay(event: MouseEvent, mode: DistortMode = "perspective"): void {
+    if (!this._document || !this._elements.length || !this._distortOverlay) {
+      return;
+    }
+    this._distortMode = mode;
+    const modeLabelKey: Record<DistortMode, string> = {
+      perspective: "text.perspective",
+      bilinear: "text.bilinear",
+    };
+    const titleEl = this._distortPanel?.querySelector<HTMLElement>("[data-distort-title]");
+    if (titleEl) {
+      titleEl.textContent = text("GDimensionProperties", modeLabelKey[mode]);
+    }
+    this._distortPanel?.setAttribute("data-distort-mode", mode);
+    this._resetDistortInputs();
+    const fallbackButton = mode === "bilinear" ? this._bilinearButton : this._distortButton;
+    const target = (event.target as HTMLElement).closest("button") || fallbackButton;
+    this._distortOverlay.open(target, null, () => this._updateDistortPreview());
+  }
+
+  _closeDistortOverlay(): void {
+    if (!this._distortOverlay) {
+      return;
+    }
+    if (this._distortOverlay.isOpenned()) {
+      this._distortOverlay.close();
+    }
+  }
+
+  _resetDistortInputs(): void {
+    const panel = this._distortPanel;
+    if (!panel) {
+      return;
+    }
+    panel.querySelectorAll<HTMLInputElement>("input[data-distort]").forEach((input) => {
+      const box = InputBox.of(input);
+      if (box) {
+        box.value("0");
+        return;
+      }
+      input.value = "0";
+    });
+  }
+
+  _readDistortQuad(frame: Rect): { quad: DistortQuad; hasChange: boolean } {
+    const scene = this._document ? sceneOf(this._document) : null;
+    const panel = this._distortPanel;
+    const read = (prop: string): number => {
+      const input = panel?.querySelector<HTMLInputElement>(`input[data-distort="${prop}"]`);
+      if (!input) {
+        return 0;
+      }
+      const raw = InputBox.of(input)?.value() ?? input.value;
+      const parsed = scene ? scene.stringToPoint(raw) : parseFloat(raw);
+      return typeof parsed === "number" && Number.isFinite(parsed) ? parsed : 0;
+    };
+    const tlx = read("tl-x");
+    const tly = read("tl-y");
+    const trx = read("tr-x");
+    const try_ = read("tr-y");
+    const blx = read("bl-x");
+    const bly = read("bl-y");
+    const brx = read("br-x");
+    const bry = read("br-y");
+    const hasChange = !!(tlx || tly || trx || try_ || blx || bly || brx || bry);
+    const x0 = frame.getX();
+    const y0 = frame.getY();
+    const x1 = x0 + frame.getWidth();
+    const y1 = y0 + frame.getHeight();
+    return {
+      hasChange,
+      quad: [
+        new Point(x0 + tlx, y0 + tly),
+        new Point(x1 + trx, y0 + try_),
+        new Point(x1 + brx, y1 + bry),
+        new Point(x0 + blx, y1 + bly),
+      ],
+    };
+  }
+
+  _getDistortFrame(): Rect | null {
+    return this._elements.reduce<Rect | null>((acc, element) => {
+      const box = element.getGeometryBBox();
+      if (!box) {
+        return acc;
+      }
+      if (!acc) {
+        return box;
+      }
+      return acc.united(box);
+    }, null);
+  }
+
+  _sceneEditor(): SceneEditor | null {
+    if (!this._document) {
+      return null;
+    }
+    return ElementEditor.getEditor(sceneOf(this._document)) as SceneEditor | null;
+  }
+
+  _clearDistortPreview(): void {
+    this._sceneEditor()?.setDistortPreview(null);
+  }
+
+  _updateDistortPreview(): void {
+    if (this._distortOverlay && !this._distortOverlay.isOpenned()) {
+      this._clearDistortPreview();
+      return;
+    }
+    if (!this._document || !this._elements.length) {
+      this._clearDistortPreview();
+      return;
+    }
+    const frame = this._getDistortFrame();
+    if (!frame) {
+      return;
+    }
+    const { quad } = this._readDistortQuad(frame);
+    this._sceneEditor()?.setDistortPreview(quad);
+  }
+
+  _applyDistort(): void {
+    if (!this._document || !this._elements.length) {
+      return;
+    }
+    const frame = this._getDistortFrame();
+    if (!frame) {
+      return;
+    }
+    const { quad, hasChange } = this._readDistortQuad(frame);
+    this._clearDistortPreview();
+    if (hasChange) {
+      const actionKeyByMode: Record<DistortMode, string> = {
+        perspective: "action.distort-perspective",
+        bilinear: "action.distort-bilinear",
+      };
+      const editor = editorOf(this._document);
+      editor.beginTransaction();
+      try {
+        const updated = distortElements(this._elements, frame, quad, this._distortMode);
+        if (updated.length) {
+          editor.updateSelection(false, updated as never[]);
+        }
+      } finally {
+        editor.commitTransaction(text("GDimensionProperties", actionKeyByMode[this._distortMode]));
+      }
+      this._resetDistortInputs();
+    }
+    this._closeDistortOverlay();
+  }
+
+  _buildDistortOverlay(): { panel: HTMLElement; overlay: Overlay } {
+    const content = el("div", "advanced-panel-wrapper");
+    content.classList.add("rectangle-properties");
+    content.style.width = "204px";
+    content.style.padding = "6px 8px";
+    const overlay = new Overlay(content, {
+      releaseOnClose: false,
+      clazz: "advanced-overlay",
+      closeCallback: () => this._clearDistortPreview(),
+      enterCallback: () => this._applyDistort(),
+    });
+    const modeTitle = el("div");
+    modeTitle.setAttribute("data-distort-title", "true");
+    modeTitle.textContent = text("GDimensionProperties", "text.perspective");
+    modeTitle.style.fontSize = "11px";
+    modeTitle.style.fontWeight = "600";
+    modeTitle.style.opacity = "0.75";
+    modeTitle.style.marginBottom = "4px";
+    content.appendChild(modeTitle);
+
+    const cornerInput = (property: string, axis: "x" | "y", title: string) => {
+      const box = el("input", "corner-input");
+      if (axis === "y") {
+        box.classList.add("sy-input");
+      }
+      box.setAttribute("type", "text");
+      box.setAttribute("data-distort", property);
+      box.setAttribute("data-title", title);
+      new InputBox(box).value("0");
+      box.addEventListener("input", () => this._updateDistortPreview());
+      box.addEventListener("change", () => this._updateDistortPreview());
+      const wrap = el("div");
+      wrap.style.position = "relative";
+      wrap.style.width = "56px";
+      wrap.style.flex = "0 0 56px";
+      wrap.appendChild(box);
+      initInputLabel(wrap, { label: axis });
+      const labelSpan = wrap.querySelector<HTMLElement>(".g-input-label");
+      if (labelSpan) {
+        labelSpan.style.position = "absolute";
+        labelSpan.style.left = "5px";
+        labelSpan.style.top = "50%";
+        labelSpan.style.transform = "translateY(-50%)";
+        labelSpan.style.fontSize = "10px";
+        labelSpan.style.opacity = "0.65";
+        labelSpan.style.textTransform = "uppercase";
+        labelSpan.style.pointerEvents = "none";
+      }
+      box.style.width = "100%";
+      box.style.boxSizing = "border-box";
+      box.style.paddingLeft = "16px";
+      return wrap;
+    };
+
+    const cornerGlyph = (top: boolean, left: boolean, title: string) => {
+      const cell = el("div");
+      cell.setAttribute("data-title", title);
+      cell.style.width = "32px";
+      cell.style.flex = "0 0 32px";
+      cell.style.height = "22px";
+      cell.style.display = "flex";
+      cell.style.alignItems = "center";
+      cell.style.justifyContent = "center";
+      const mark = el("span");
+      mark.style.display = "block";
+      mark.style.width = "10px";
+      mark.style.height = "10px";
+      mark.style.boxSizing = "border-box";
+      mark.style.opacity = "0.6";
+      mark.style.borderTop = top ? "2px solid currentColor" : "none";
+      mark.style.borderBottom = top ? "none" : "2px solid currentColor";
+      mark.style.borderLeft = left ? "2px solid currentColor" : "none";
+      mark.style.borderRight = left ? "none" : "2px solid currentColor";
+      cell.appendChild(mark);
+      return cell;
+    };
+
+    const centerCell = (top: boolean, left: boolean) => {
+      const cell = el("div");
+      cell.style.width = "32px";
+      cell.style.flex = "0 0 32px";
+      cell.style.height = "22px";
+      cell.style.boxSizing = "border-box";
+      cell.style.opacity = "0.25";
+      cell.style.borderTop = top ? "1px solid currentColor" : "none";
+      cell.style.borderBottom = top ? "none" : "1px solid currentColor";
+      cell.style.borderLeft = left ? "1px solid currentColor" : "none";
+      cell.style.borderRight = left ? "none" : "1px solid currentColor";
+      return cell;
+    };
+
+    const cornersPanel = el("div", "corners-panel");
+    cornersPanel.style.marginTop = "2px";
+    const cornerRow = (...cells: HTMLElement[]) => {
+      const row = el("div", "corners-item-row with-padding");
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "4px";
+      row.style.marginBottom = "4px";
+      cells.forEach((cell) => row.appendChild(cell));
+      cornersPanel.appendChild(row);
+    };
+
+    cornerRow(
+      cornerGlyph(true, true, "Top Left"),
+      cornerInput("tl-x", "x", "Top Left X"),
+      cornerInput("tr-x", "x", "Top Right X"),
+      cornerGlyph(true, false, "Top Right"),
+    );
+    cornerRow(
+      cornerInput("tl-y", "y", "Top Left Y"),
+      centerCell(true, true),
+      centerCell(true, false),
+      cornerInput("tr-y", "y", "Top Right Y"),
+    );
+    cornerRow(
+      cornerInput("bl-y", "y", "Bottom Left Y"),
+      centerCell(false, true),
+      centerCell(false, false),
+      cornerInput("br-y", "y", "Bottom Right Y"),
+    );
+    cornerRow(
+      cornerGlyph(false, true, "Bottom Left"),
+      cornerInput("bl-x", "x", "Bottom Left X"),
+      cornerInput("br-x", "x", "Bottom Right X"),
+      cornerGlyph(false, false, "Bottom Right"),
+    );
+    content.appendChild(cornersPanel);
+
+    const actions = el("div");
+    actions.style.display = "flex";
+    actions.style.gap = "6px";
+    actions.style.marginTop = "8px";
+    const resetDistort = el("button", "transform-button") as HTMLButtonElement;
+    resetDistort.textContent = "Reset";
+    resetDistort.style.flex = "1";
+    resetDistort.addEventListener("click", () => {
+      this._resetDistortInputs();
+      this._updateDistortPreview();
+    });
+    const applyDistort = el("button", "transform-button") as HTMLButtonElement;
+    applyDistort.textContent = text("GCommonNames", "action.apply");
+    applyDistort.style.flex = "1";
+    applyDistort.addEventListener("click", () => this._applyDistort());
+    actions.appendChild(resetDistort);
+    actions.appendChild(applyDistort);
+    content.appendChild(actions);
+    return { panel: content, overlay };
   }
 
   override toString(): string {

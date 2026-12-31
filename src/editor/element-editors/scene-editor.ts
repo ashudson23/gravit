@@ -12,7 +12,7 @@ import { Locale } from "../../engine/core/locale/locale.ts";
 import { LocaleKey } from "../../engine/core/locale/locale-key.ts";
 import { GMath } from "../../engine/math/math.ts";
 import { Point } from "../../engine/math/point.ts";
-import type { Rect } from "../../engine/math/rect.ts";
+import { Rect } from "../../engine/math/rect.ts";
 import { Transform } from "../../engine/math/transform.ts";
 import { Element } from "../../engine/scene/element.ts";
 import { NodeFlag } from "../../engine/scene/node-change.ts";
@@ -118,6 +118,8 @@ export class SceneEditor extends ElementEditor {
   declare _tBoxData: PartInfo | null;
   /** The part under the mouse last time. */
   declare _mouseInfo: PartInfo | null;
+  /** Ghost quad `[tl, tr, br, bl]` in scene coordinates while previewing perspective distort */
+  declare _distortPreview: readonly [Point, Point, Point, Point] | null;
 
   /** Page editors paint translated to their page's position. */
   override _paintChildren(
@@ -179,8 +181,70 @@ export class SceneEditor extends ElementEditor {
         this._visuals = null;
       }
     }
-    // The outline colour adapts to the background read once per paint.
+    if (this._distortPreview) {
+      this._paintDistortPreview(transform, context);
+    }
+    // The outline colour adapts to the background read once per paint
     context.computedBackgroundColor = null as unknown as Color;
+  }
+
+  _paintDistortPreview(transform: Transform, context: EditorPaintContext): void {
+    if (!this._distortPreview) {
+      return;
+    }
+    const scale = transform.getScaleFactor();
+    const canvas = context.canvas as NonNullable<EditorPaintContext["canvas"]>;
+    const origin = canvas.getOrigin() as Point;
+    const multiPageView = (context.configuration as unknown as { multiPageView: unknown })
+      .multiPageView;
+    const page = multiPageView ? this._sceneNode().getActivePage() : null;
+    const position = page ? page.getPosition(true) : null;
+    if (position) {
+      canvas.setOrigin(origin.subtract(position.scale(scale)));
+    }
+    try {
+      const mapped = this._distortPreview.map((pt) => transform.mapPoint(pt));
+      const offset = EditorOptions.outlineWidth % 2 != 0 ? 0.5 : 0;
+      [0, 1, 2, 3].forEach((i) => {
+        const a = mapped[i] as Point;
+        const b = mapped[(i + 1) % 4] as Point;
+        canvas.strokeLine(
+          Math.floor(a.getX()) + offset,
+          Math.floor(a.getY()) + offset,
+          Math.floor(b.getX()) + offset,
+          Math.floor(b.getY()) + offset,
+          EditorOptions.outlineWidth,
+          context.transformBoxOutlineColor,
+        );
+      });
+    } finally {
+      if (position) {
+        canvas.setOrigin(origin);
+      }
+    }
+  }
+
+  setDistortPreview(quad: readonly [Point, Point, Point, Point] | null): void {
+    if (this._distortPreview) {
+      this.requestInvalidation();
+    }
+    this._distortPreview = quad;
+    if (quad) {
+      this.requestInvalidation();
+    }
+  }
+
+  _distortPreviewBBox(transform: Transform): Rect | null {
+    if (!this._distortPreview) {
+      return null;
+    }
+    const rawQuad = Rect.fromPoints(...this._distortPreview);
+    if (!rawQuad || rawQuad.isEmpty()) {
+      return null;
+    }
+    const margin = Math.max(4, EditorOptions.outlineWidth * 2);
+    const mapped = transform ? transform.mapRect(rawQuad) : rawQuad;
+    return mapped.expanded(margin, margin, margin, margin);
   }
 
   override getBBox(transform: Transform): Rect | null {
@@ -199,11 +263,20 @@ export class SceneEditor extends ElementEditor {
         box = box ? box.united(boxArea) : boxArea;
       }
     }
+    const quadBox = this._distortPreviewBBox(transform);
+    if (quadBox) {
+      box = box ? box.united(quadBox) : quadBox;
+    }
     return box;
   }
 
   override _detach(): void {
-    if (this._transformBox) this.setTransformBoxActive(false);
+    if (this._transformBox) {
+      this.setTransformBoxActive(false);
+    }
+    if (this._distortPreview) {
+      this.setDistortPreview(null);
+    }
   }
 
   override isRelativeToPage(): boolean {
@@ -652,4 +725,5 @@ Object.assign(SceneEditor.prototype, {
   _tBoxFlags: 0,
   _tBoxData: null,
   _mouseInfo: null,
+  _distortPreview: null,
 });

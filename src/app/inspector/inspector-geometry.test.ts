@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Rect } from "../../engine/math/rect.ts";
+import { Transform } from "../../engine/math/transform.ts";
 import { Element } from "../../engine/scene/element.ts";
 import { Group } from "../../engine/scene/group.ts";
 import { Layer } from "../../engine/scene/layer.ts";
@@ -13,6 +14,7 @@ import { setLateModules } from "../shell/late.ts";
 import { SettingChangedEvent } from "../shell/setting-changed-event.ts";
 import type { FakeElement } from "../menus/testing/fake-dom.testing.ts";
 import { installPaintTestDom, type PaintTestDom } from "./paint-dom.testing.ts";
+import { installShapeTestDom } from "./shape-panels-dom.testing.ts";
 import { AlignProperties } from "./align-properties.ts";
 import { DimensionProperties } from "./dimension-properties.ts";
 import { FrameProperties } from "./frame-properties.ts";
@@ -465,6 +467,194 @@ describe("the dimension panel with several elements and editors (R7-C-504)", () 
     panel._settingChanged(new SettingChangedEvent("touch", false, true));
     panel._settingChanged(new SettingChangedEvent("decimals_num", 1, 2));
     expect(updates).toBe(1);
+  });
+
+  it("updates ghost quad preview and applies perspective distort in one transaction", () => {
+    const log: string[] = [];
+    const previews: unknown[] = [];
+    const selected: unknown[] = [];
+    const layer = new Layer();
+    const group = new Group();
+    const r = new Rectangle();
+    r.setProperty("trf", new Transform(50, 0, 0, 50, 50, 50));
+    group.appendChild(r);
+    layer.appendChild(group);
+
+    const panel = panelWith(
+      "no",
+      {
+        updateSelection: (_toggle: boolean, nodes: unknown[]) => selected.push(...nodes),
+      },
+      log,
+    );
+    const inputs: Record<string, { value: string }> = {
+      "tl-x": { value: "20" },
+      "tl-y": { value: "0" },
+      "tr-x": { value: "20" },
+      "tr-y": { value: "0" },
+      "bl-x": { value: "0" },
+      "bl-y": { value: "30" },
+      "br-x": { value: "0" },
+      "br-y": { value: "30" },
+    };
+    panel._distortPanel = {
+      querySelectorAll: () => Object.values(inputs),
+      querySelector: (selector: string) => {
+        const match = /data-distort="([^"]+)"/.exec(selector);
+        return match ? (inputs[match[1] as string] ?? null) : null;
+      },
+    } as unknown as HTMLElement;
+    const scene = (panel._document as Document).getScene() as unknown as Record<string, unknown>;
+    scene.__editor__ = {
+      setDistortPreview: (quad: unknown) => previews.push(quad),
+    };
+    panel._elements = [group as never];
+
+    panel._updateDistortPreview();
+    expect(previews).toHaveLength(1);
+    const quad = previews[0] as { getX(): number; getY(): number }[];
+    expect(quad.map((p) => [p.getX(), p.getY()])).toEqual([
+      [20, 0],
+      [120, 0],
+      [100, 130],
+      [0, 130],
+    ]);
+
+    panel._applyDistort();
+    expect(previews[previews.length - 1]).toBeNull();
+    expect(log).toEqual(["begin", "commit Distort Perspective"]);
+    expect(selected).toEqual([group]);
+    expect(inputs["tl-x"]?.value).toBe("0");
+    expect(inputs["br-y"]?.value).toBe("0");
+    const box = group.getGeometryBBox() as Rect;
+    expect([box.getX(), box.getY(), box.getWidth(), box.getHeight()]).toEqual([0, 0, 120, 130]);
+  });
+
+  it("lays out perspective distort controls in a 4-corner grid like rectangle properties", () => {
+    const env = installShapeTestDom();
+    try {
+      const panel = new DimensionProperties();
+      const built = panel._buildDistortOverlay();
+      panel._distortPanel = built.panel;
+      panel._distortOverlay = built.overlay;
+
+      const overlay = built.panel as unknown as FakeElement;
+      expect(overlay.classList.contains("advanced-panel-wrapper")).toBe(true);
+      expect(overlay.classList.contains("rectangle-properties")).toBe(true);
+
+      const rows = overlay.querySelectorAll(".corners-panel > .corners-item-row.with-padding");
+      expect(rows).toHaveLength(4);
+      const rowInputs = rows.map((row) =>
+        row
+          .querySelectorAll("input[data-distort]")
+          .map((input) => input.getAttribute("data-distort")),
+      );
+      expect(rowInputs).toEqual([
+        ["tl-x", "tr-x"],
+        ["tl-y", "tr-y"],
+        ["bl-y", "br-y"],
+        ["bl-x", "br-x"],
+      ]);
+
+      const allInputs = overlay.querySelectorAll("input.corner-input[data-distort]");
+      expect(allInputs).toHaveLength(8);
+      for (const input of allInputs) expect(input.value).toBe("0");
+
+      const buttons = overlay.querySelectorAll("button.transform-button");
+      expect(buttons.map((btn) => btn.textContent)).toEqual(["Reset", "Apply"]);
+    } finally {
+      env.uninstall();
+    }
+  });
+
+  it("clears distort preview when overlay closes before trailing change events and resets cleanly", () => {
+    const previews: unknown[] = [];
+    const layer = new Layer();
+    const r = new Rectangle();
+    r.setProperty("trf", new Transform(50, 0, 0, 50, 50, 50));
+    layer.appendChild(r);
+
+    const panel = panelWith("no", {}, []);
+    const inputs: Record<string, { value: string }> = {
+      "tl-x": { value: "0" },
+      "tl-y": { value: "0" },
+      "tr-x": { value: "40" },
+      "tr-y": { value: "0" },
+      "bl-x": { value: "0" },
+      "bl-y": { value: "0" },
+      "br-x": { value: "0" },
+      "br-y": { value: "0" },
+    };
+    panel._distortPanel = {
+      querySelectorAll: () => Object.values(inputs),
+      querySelector: (selector: string) => {
+        const match = /data-distort="([^"]+)"/.exec(selector);
+        return match ? (inputs[match[1] as string] ?? null) : null;
+      },
+    } as unknown as HTMLElement;
+    const overlayState = { open: true };
+    panel._distortOverlay = {
+      isOpenned: () => overlayState.open,
+      close: () => {
+        overlayState.open = false;
+        panel._clearDistortPreview();
+      },
+    } as unknown as DimensionProperties["_distortOverlay"];
+    const scene = (panel._document as Document).getScene() as unknown as Record<string, unknown>;
+    scene.__editor__ = {
+      setDistortPreview: (quad: unknown) => previews.push(quad),
+    };
+    panel._elements = [r as never];
+
+    panel._updateDistortPreview();
+    const stretched = previews[previews.length - 1] as { getX(): number }[];
+    expect(stretched[1]?.getX()).toBe(140);
+
+    panel._closeDistortOverlay();
+    expect(overlayState.open).toBe(false);
+    expect(previews[previews.length - 1]).toBeNull();
+
+    panel._updateDistortPreview();
+    expect(previews[previews.length - 1]).toBeNull();
+  });
+
+  it("supports switching between perspective and bilinear distort modes in DimensionProperties", () => {
+    const env = installShapeTestDom();
+    try {
+      const log: string[] = [];
+      const layer = new Layer();
+      const group = new Group();
+      const top = new Rectangle();
+      top.setProperty("trf", new Transform(32, 0, 0, 16, 32, 16));
+      const bottom = new Rectangle();
+      bottom.setProperty("trf", new Transform(32, 0, 0, 16, 32, 48));
+      group.appendChild(top);
+      group.appendChild(bottom);
+      layer.appendChild(group);
+
+      const panel = panelWith("no", { updateSelection: () => {} }, log);
+      const built = panel._buildDistortOverlay();
+      panel._distortPanel = built.panel;
+      panel._distortOverlay = built.overlay;
+      panel._elements = [group as never];
+      panel._distortOverlay.open = () => built.overlay;
+
+      panel._openDistortOverlay({ target: built.panel } as unknown as MouseEvent, "bilinear");
+      expect(panel._distortMode).toBe("bilinear");
+      expect(built.panel.getAttribute("data-distort-mode")).toBe("bilinear");
+
+      const trXInput = built.panel.querySelector('input[data-distort="tr-x"]') as HTMLInputElement;
+      trXInput.value = "-32";
+      panel._applyDistort();
+
+      expect(log).toEqual(["begin", "commit Distort Bilinear"]);
+      const row1Box = (group.getChildren()[0] as unknown as Element).getGeometryBBox() as Rect;
+      const row2Box = (group.getChildren()[1] as unknown as Element).getGeometryBBox() as Rect;
+      expect(Math.round(row1Box.getHeight() * 100) / 100).toBe(32);
+      expect(Math.round(row2Box.getHeight() * 100) / 100).toBe(32);
+    } finally {
+      env.uninstall();
+    }
   });
 });
 
