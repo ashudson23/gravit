@@ -78,6 +78,8 @@ import { setTouchHost } from "../../editor/touch/touch-host.ts";
 import type { EditorWidget } from "../../editor/view/editor-widget.ts";
 import { SceneWidget } from "../../editor/view/scene-widget.ts";
 import type { Action } from "../actions/action.ts";
+import { Category } from "../actions/category.ts";
+import { features } from "../features.ts";
 import type { ContextMenu } from "../menus/context-menu.ts";
 import type { Menu } from "../menus/menu.ts";
 import type { MenuItem } from "../menus/menu-item.ts";
@@ -827,6 +829,7 @@ export class Designer extends EventTarget {
       const chain = [category];
       while ((category = (category as { parent: typeof category }).parent)) chain.push(category);
       chain.reverse();
+      if (!features.helpMenu && (chain[0] as unknown) === Category.CATEGORY_HELP) continue;
       const group = action.getGroup();
       const groupIcon = action.getGroupIcon();
       const groupParts = group ? [""].concat(group.split("/")) : null;
@@ -2191,7 +2194,7 @@ export class Designer extends EventTarget {
     saveToSessionHistory = true,
   }: { saveToSessionHistory?: boolean } = {}): Promise<void> {
     let title = "";
-    const name = isNextBranding() ? productName() : baseConfig.DESIGNER.TITLE;
+    const name = features.appName || (isNextBranding() ? productName() : baseConfig.DESIGNER.TITLE);
     const container = containerOrNull();
     const browser =
       !!container &&
@@ -2501,6 +2504,7 @@ export class Designer extends EventTarget {
    * within a week, unless "Not now" was pressed in the last 30 days.
    */
   setPwaEvent(event: PwaEvent | null | undefined): void {
+    if (!features.pwaInstallDialog) return;
     if (!event || "beforeinstallprompt" !== event.type) return;
     this._pwaEvent = event;
     if (this._waitingPwaDialog && !this._installPwaDialog) {
@@ -2540,6 +2544,7 @@ export class Designer extends EventTarget {
 
   /** Opens the install dialog, or waits for the install prompt where the browser has one. */
   showInstallPwaDialog(dark = false): void {
+    if (!features.pwaInstallDialog) return;
     if (this._installPwaDialog) return;
     if (this._shouldWaitForPWAEvent()) {
       this._waitingPwaDialog = true;

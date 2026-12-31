@@ -122,20 +122,22 @@ function Sidebar({
           ),
         )}
       </div>
-      <div className="footer">
-        <div className="links-container">
-          {columns.map((column, index) => (
-            <div key={index} className="links-column">
-              {column.map((link, row) => (
-                <div key={row} className="link">
-                  <div className="link-icon" />
-                  <a onClick={link.onClick}>{link.text}</a>
-                </div>
-              ))}
-            </div>
-          ))}
+      {links.length > 0 && (
+        <div className="footer">
+          <div className="links-container">
+            {columns.map((column, index) => (
+              <div key={index} className="links-column">
+                {column.map((link, row) => (
+                  <div key={row} className="link">
+                    <div className="link-icon" />
+                    <a onClick={link.onClick}>{link.text}</a>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div
         className="version"
         onClick={onVersionClick}

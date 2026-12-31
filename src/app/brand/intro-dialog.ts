@@ -11,6 +11,7 @@
  */
 import { createElement } from "react";
 import { Dialog } from "../dialogs/dialog.ts";
+import { features } from "../features.ts";
 import { containerOrNull } from "../shell/globals.ts";
 import { LocalStorageKeys } from "../storage/local-storage.ts";
 import { isNextBranding } from "./branding.ts";
@@ -110,7 +111,7 @@ export class IntroDialog {
    * box is ticked. Returns it, or null when it wasn't due.
    */
   static showOnFirstStart(): IntroDialog | null {
-    if (!isNextBranding() || introWasShown()) return null;
+    if (!features.introDialog || !isNextBranding() || introWasShown()) return null;
     return IntroDialog.show({ needsConfirm: true });
   }
 }

@@ -31,6 +31,7 @@ import { Editor } from "../../editor/editor.ts";
 import { EditorOptions } from "../../editor/editor-options.ts";
 import { SelectTool } from "../../editor/tools/select-tool.ts";
 import { Overlay } from "../dialogs/dialog-container.ts";
+import { features } from "../features.ts";
 import { DocumentEvent } from "../document/document-event.ts";
 import { applicationManager } from "../actions/host.ts";
 import { Designer } from "../shell/designer.ts";
@@ -387,7 +388,7 @@ export class ContextMenu {
     const groups = [
       [ID.group, ID.merge, ID.split, ID.maskWithShape],
       [ID.convertToPath, ID.vectorize, ID.joinPaths, ID.splitPath],
-      [ID.createSymbol, ID.resetInstance, ID.detachSymbol],
+      ...(features.symbols ? [[ID.createSymbol, ID.resetInstance, ID.detachSymbol]] : []),
       [ID.attachToPath, ID.detachFromPath],
     ];
     for (const group of groups) {

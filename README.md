@@ -10,6 +10,7 @@ npm run dev
 ```
 
 ### Build locally
+
 ```sh
 npm run build
 npm start
@@ -17,5 +18,5 @@ npm start
 
 ## Configuration
 
-Feature toggles in `features.config.ts`. 
+Feature toggles in `features.config.ts`.
 Can be overriden with environment variables `VITE_FEATURE_*` ).

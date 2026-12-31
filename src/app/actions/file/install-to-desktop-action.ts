@@ -1,6 +1,7 @@
 // Old: designer.browser.dev.js module 1172 (GInstallToDesktopAction) and module 1173 (the PWA support check).
 import { LocaleKey } from "../../../engine/core/locale/locale-key.ts";
 import { PlatformType, WebBrowser } from "../../../engine/core/platform.ts";
+import { features } from "../../features.ts";
 import { Runtime } from "../../shell/container.ts";
 import { Action } from "../action.ts";
 import { Category } from "../category.ts";
@@ -76,11 +77,15 @@ export class InstallToDesktopAction extends Action {
   }
 
   override isAvailable(): boolean {
-    return isPwaSupported() && !window.matchMedia("(display-mode: standalone)").matches;
+    return (
+      features.pwaInstallDialog &&
+      isPwaSupported() &&
+      !window.matchMedia("(display-mode: standalone)").matches
+    );
   }
 
   override isVisible(): boolean {
-    return !window.matchMedia("(display-mode: standalone)").matches;
+    return features.pwaInstallDialog && !window.matchMedia("(display-mode: standalone)").matches;
   }
 
   override isEnabled(): boolean {

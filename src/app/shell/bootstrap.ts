@@ -33,6 +33,7 @@ import { installMousetrapBinder } from "../actions/mousetrap-binder.ts";
 import { WebBrowser } from "../../engine/core/platform.ts";
 import { OperatingSystem } from "../../engine/core/system.ts";
 import { brandActions } from "../brand/brand-actions.ts";
+import { features } from "../features.ts";
 import { baseConfig } from "../file-formats.ts";
 import { setHeicConverterLoader, type HeicConverter } from "../../io/import/heic.ts";
 import { setStorageHost, setStorageMessageDialog, type StorageHost } from "../storage/storage.ts";
@@ -548,10 +549,26 @@ const PENDING_SIDEBARS: Record<string, PendingSidebarSpec> = {
   },
 };
 
+const SYMBOL_ACTION_NAMES = new Set([
+  "GCreateSymbolAction",
+  "GDetachSymbolAction",
+  "GResetInstanceAction",
+  "GShowSymbolLabelsAction",
+]);
+
+function isFeatureEnabledRegistration(name: string): boolean {
+  if (!features.pwaInstallDialog && name === "GInstallToDesktopAction") return false;
+  if (!features.libraries && name === "GLibrarySidebar") return false;
+  if (!features.symbols && (name === "GSymbolsSidebar" || SYMBOL_ACTION_NAMES.has(name)))
+    return false;
+  return true;
+}
+
 /** The sidebars, with a stand-in for each one whose module is missing. */
 function buildSidebars(): SidebarLike[] {
   const out: SidebarLike[] = [];
   for (const registration of SIDEBAR_TABLE) {
+    if (!isFeatureEnabledRegistration(registration.name)) continue;
     const made = build([registration]);
     const spec = PENDING_SIDEBARS[registration.name];
     if (made.length === 0 && spec) out.push(new PendingSidebar(spec));
@@ -581,6 +598,7 @@ const pending: string[] = [];
 function build<T>(table: readonly Registration<T>[]): T[] {
   const out: T[] = [];
   for (const registration of table) {
+    if (!isFeatureEnabledRegistration(registration.name)) continue;
     const cls = lateExport<ActionClass>(registration.file, registration.exportName);
     if (!cls) {
       pending.push(
@@ -717,14 +735,15 @@ export async function boot(container: Container): Promise<Designer> {
   designer.relayout();
   await designer.start().finally(() => {
     // The touch layout offer on touch devices (app-touch-ui runs the action).
-    if (designer.isTouchDevice() && !designer.isTouchEnabled() && baseConfig.TOUCH_LAYOUT) {
+    if (shouldOfferTouchLayout(designer)) {
       const dialog = systemDialog();
-      if (dialog.confirm)
+      if (dialog.confirm) {
         dialog.confirm(
           `${Locale.get(new LocaleKey("GSystemDialog", "text.supported-touch-title")) as string}<br>\n                         ${Locale.get(new LocaleKey("GSystemDialog", "text.supported-touch-footer")) as string}`,
           (ok: boolean) => {
-            if (ok && designer.getAction("view.toggle-touch"))
+            if (ok && designer.getAction("view.toggle-touch")) {
               designer.executeAction("view.toggle-touch", undefined, undefined, true);
+            }
           },
           Locale.get(new LocaleKey("GLocale", "cancel")),
           { text: Locale.get(new LocaleKey("GLocale", "ok")), pro: true },
@@ -733,6 +752,7 @@ export async function boot(container: Container): Promise<Designer> {
           false,
           "designer.settings.dont_show_supported_touch_dialog",
         );
+      }
     }
   });
   const request: OpenFileRequest | null = container.start();
@@ -802,12 +822,25 @@ export function beforeUnload(
   }
 }
 
+/** Whether the startup touch-interface prompt should be shown. */
+export function shouldOfferTouchLayout(
+  designer: Pick<Designer, "isTouchDevice" | "isTouchEnabled">,
+): boolean {
+  if (!features.introDialog) {
+    return false;
+  }
+  if (!designer.isTouchDevice() || designer.isTouchEnabled()) {
+    return false;
+  }
+  return !!baseConfig.TOUCH_LAYOUT;
+}
+
 /** `?pwainstall` in the start URL: the install dialog once the app is ready. */
 export function openStartDialogs(
   designer: Pick<Designer, "executeWhenReady" | "showInstallPwaDialog">,
   startParameters: URLSearchParams,
 ): void {
-  if (startParameters.has(DeepLinking.PWADialog))
+  if (features.pwaInstallDialog && startParameters.has(DeepLinking.PWADialog))
     designer.executeWhenReady(() => designer.showInstallPwaDialog());
 }
 

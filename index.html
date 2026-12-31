@@ -29,9 +29,11 @@
         };
         var branding = "next";
         var query = null;
-        try {
-          query = new URLSearchParams(w.location.search).get("branding");
-        } catch (e) {}
+        if (w.__gdAllowBrandingQuery !== false) {
+          try {
+            query = new URLSearchParams(w.location.search).get("branding");
+          } catch (e) {}
+        }
         if (ok(query)) {
           branding = query;
           try {
@@ -67,10 +69,15 @@
         link("stylesheet", "/brand/accent." + theme + ".css", "brand-accent");
         link("stylesheet", "/brand/next.css");
         link("stylesheet", "/brand/editor.css");
-        link("icon", "/brand/icons/favicon.ico");
-        var manifest = d.querySelector('link[rel="manifest"]');
-        if (manifest) manifest.setAttribute("href", "/brand/manifest.json");
-        d.title = "GravitDesign Next";
+        if (w.__gdLegacyIcon) {
+          d.documentElement.setAttribute("data-legacy-icon", "true");
+          link("icon", "/favicon.ico");
+        } else {
+          link("icon", "/brand/icons/favicon.ico");
+          var manifest = d.querySelector('link[rel="manifest"]');
+          if (manifest) manifest.setAttribute("href", "/brand/manifest.json");
+        }
+        d.title = w.__gdAppName || "GravitDesign Next";
       })();
     </script>
     <!-- The next look's loading screen. Inline, because the brand
@@ -92,19 +99,23 @@
       html[data-branding="next"] {
         height: 100%;
       }
-      html[data-branding="next"] body.loading {
+
+      html[data-branding="next"]:not([data-legacy-icon="true"]) body.loading {
         background: #1b1b24;
       }
+
       #gd-loader {
         display: none;
       }
-      html[data-branding="next"] body.loading > #gd-loader {
+
+      html[data-branding="next"]:not([data-legacy-icon="true"]) body.loading > #gd-loader {
         display: flex;
         position: fixed;
         inset: 0;
         align-items: center;
         justify-content: center;
       }
+
       /* The mark at 128 px: its 256 viewBox at half size, the planet's
          centre at (61.5, 64) and the ring 56 by 18 around it. */
       .gd-loader-mark {
@@ -112,6 +123,7 @@
         width: 128px;
         height: 128px;
       }
+
       .gd-loader-mark > * {
         position: absolute;
         left: 0;
@@ -119,6 +131,7 @@
         width: 128px;
         height: 128px;
       }
+
       /* The ring starts at its back (the top, behind the planet) and grows
          over one lap, thin at first and full width by the time it closes;
          the node follows a third of a lap behind at the same pace. The
@@ -129,28 +142,34 @@
           gd-ring-draw 3s linear 0.35s both,
           gd-ring-grow 3s ease-in-out 0.35s both;
       }
+
       @keyframes gd-ring-grow {
         from {
           stroke-width: 3;
         }
       }
+
       .gd-loader-planet {
         transform-origin: 61.5px 64px;
         animation: gd-planet-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
       }
+
       .gd-loader-back {
         -webkit-mask: radial-gradient(circle at 61.5px 64px, transparent 40px, #000 40.5px);
         mask: radial-gradient(circle at 61.5px 64px, transparent 40px, #000 40.5px);
       }
+
       .gd-loader-frame {
         position: absolute;
         inset: 0;
         transform: rotate(-22deg);
         transform-origin: 61.5px 64px;
       }
+
       .gd-loader-front .gd-loader-frame {
         clip-path: polygon(-64px 64px, 192px 64px, 192px 192px, -64px 192px);
       }
+
       .gd-loader-path {
         position: absolute;
         left: 61.5px;
@@ -158,6 +177,7 @@
         transform: translate(56px, 0);
         animation: gd-orbit 3s linear 1.35s infinite both;
       }
+
       .gd-loader-node {
         position: absolute;
         left: -9px;
@@ -170,11 +190,13 @@
         background: #e3136b;
         transform: rotate(22deg);
       }
+
       @keyframes gd-planet-in {
         from {
           transform: scale(0);
         }
       }
+
       @media (prefers-reduced-motion: reduce) {
         #gd-loader * {
           animation: none !important;
@@ -182,6 +204,7 @@
       }
     </style>
   </head>
+
   <body class="loading">
     <div id="gd-loader" aria-hidden="true">
       <div class="gd-loader-mark">
@@ -210,11 +233,15 @@
         </svg>
         <div class="gd-loader-back">
           <div class="gd-loader-frame">
-            <div class="gd-loader-path"><div class="gd-loader-node"></div></div>
+            <div class="gd-loader-path">
+              <div class="gd-loader-node"></div>
+            </div>
           </div>
         </div>
         <svg class="gd-loader-planet" viewBox="0 0 256 256">
-          <clipPath id="gd-loader-sphere"><circle cx="785.88" cy="679.0" r="481.8" /></clipPath>
+          <clipPath id="gd-loader-sphere">
+            <circle cx="785.88" cy="679.0" r="481.8" />
+          </clipPath>
           <g transform="translate(123 128) scale(0.15359) translate(-785.88 -679.0)">
             <g clip-path="url(#gd-loader-sphere)">
               <rect x="0" y="0" width="1600" height="1400" fill="#FFD81F" />
@@ -252,7 +279,9 @@
         </svg>
         <div class="gd-loader-front">
           <div class="gd-loader-frame">
-            <div class="gd-loader-path"><div class="gd-loader-node"></div></div>
+            <div class="gd-loader-path">
+              <div class="gd-loader-node"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -267,7 +296,10 @@
       // pace the node moves.
       (function () {
         var loader = document.getElementById("gd-loader");
-        if (document.documentElement.getAttribute("data-branding") !== "next") {
+        if (
+          document.documentElement.getAttribute("data-branding") !== "next" ||
+          document.documentElement.getAttribute("data-legacy-icon") === "true"
+        ) {
           loader.remove();
           return;
         }

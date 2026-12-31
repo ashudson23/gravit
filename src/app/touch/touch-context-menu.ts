@@ -33,6 +33,7 @@ import { Text } from "../../engine/text/text.ts";
 import { Editor } from "../../editor/editor.ts";
 import { Action } from "../actions/action.ts";
 import { Overlay } from "../dialogs/dialog-container.ts";
+import { features } from "../features.ts";
 import { DocumentEvent } from "../document/document-event.ts";
 import type { ContextMenu, ContextMenuPosition } from "../menus/context-menu.ts";
 import { Menu, MenuPosition } from "../menus/menu.ts";
@@ -242,24 +243,25 @@ export class TouchContextMenu {
         ),
       },
     ]);
-    row("symbol-section", [
-      {
-        content: this._createActionButtonWithMenu(
-          action(ID.createSymbol),
-          text("GContextMenu", "text.create-symbol"),
-          [
-            action(ID.resetInstance) as Action,
-            action(ID.detachSymbol) as Action,
-            {
-              caption: text("GContextMenu", "text.go-to-master"),
-              click: () => this._goToMaster(),
-              icon: "gravit-icon-go-to-master",
-              isEnabled: () => !!this._instanceToGoToMaster(),
-            },
-          ],
-        ),
-      },
-    ]);
+    if (features.symbols)
+      row("symbol-section", [
+        {
+          content: this._createActionButtonWithMenu(
+            action(ID.createSymbol),
+            text("GContextMenu", "text.create-symbol"),
+            [
+              action(ID.resetInstance) as Action,
+              action(ID.detachSymbol) as Action,
+              {
+                caption: text("GContextMenu", "text.go-to-master"),
+                click: () => this._goToMaster(),
+                icon: "gravit-icon-go-to-master",
+                isEnabled: () => !!this._instanceToGoToMaster(),
+              },
+            ],
+          ),
+        },
+      ]);
     row("text-section", [
       {
         content: this._createActionButtonMenu(

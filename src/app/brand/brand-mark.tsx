@@ -5,6 +5,7 @@
  * selection box with four corner handles; next.css styles it.
  */
 import { useId, type ReactNode } from "react";
+import { features } from "../features.ts";
 
 /** The old Gravit sphere as a planet, with a tilted ring and a square anchor node. */
 export function BrandMark({ className = "gd-mark" }: { className?: string }): ReactNode {
@@ -14,6 +15,37 @@ export function BrandMark({ className = "gd-mark" }: { className?: string }): Re
   const sphere = id + "-sphere";
   const front = id + "-front";
   const gap = id + "-gap";
+  const sphereGroup = (
+    <g clipPath={`url(#${sphere})`}>
+      <rect x="0" y="0" width="1600" height="1400" fill="#FFD81F" />
+      <path
+        d="M727 60 L727.6 200.5 L307.7 616.5 L60 700 L60 1300 L753.2 1300 L753.2 1159.6 C754.5 882.6 849.9 536.6 996.7 245.5 L996.7 60 Z"
+        fill="#E3136B"
+      />
+      <path d="M308.2 616.5 L728.6 200.5 L600 60 L60 60 L60 616.5 Z" fill="#C3DB4E" />
+      <path d="M307.3 623.1 L60 623 L60 700.4 L304.5 700.4 L619.9 347.1 Z" fill="#6E9A34" />
+      <path
+        d="M619.9 347.1 L304.5 700.4 L60 700.4 L60 900 L342.4 867.8 L757 226 Z"
+        fill="#C3DB4E"
+      />
+      <path
+        d="M1300 700 L1259.3 768.5 C1206.1 807.6 1151.5 851.1 1103.9 895.8 C995.8 997.3 933.6 1076.8 864.5 1154.3 L864.5 1300 L1300 1300 Z"
+        fill="#6E9A34"
+      />
+    </g>
+  );
+  if (features.legacyIcon) {
+    return (
+      <svg className={className} viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id={sphere}>
+            <circle cx="785.88" cy="679.0" r="481.8" />
+          </clipPath>
+        </defs>
+        <g transform="translate(128 128) scale(0.24) translate(-785.88 -679.0)">{sphereGroup}</g>
+      </svg>
+    );
+  }
   return (
     <svg className={className} viewBox="0 0 256 256" aria-hidden="true" focusable="false">
       <defs>
@@ -41,25 +73,7 @@ export function BrandMark({ className = "gd-mark" }: { className?: string }): Re
           />
         </g>
       </g>
-      <g transform="translate(123 128) scale(0.15359) translate(-785.88 -679.0)">
-        <g clipPath={`url(#${sphere})`}>
-          <rect x="0" y="0" width="1600" height="1400" fill="#FFD81F" />
-          <path
-            d="M727 60 L727.6 200.5 L307.7 616.5 L60 700 L60 1300 L753.2 1300 L753.2 1159.6 C754.5 882.6 849.9 536.6 996.7 245.5 L996.7 60 Z"
-            fill="#E3136B"
-          />
-          <path d="M308.2 616.5 L728.6 200.5 L600 60 L60 60 L60 616.5 Z" fill="#C3DB4E" />
-          <path d="M307.3 623.1 L60 623 L60 700.4 L304.5 700.4 L619.9 347.1 Z" fill="#6E9A34" />
-          <path
-            d="M619.9 347.1 L304.5 700.4 L60 700.4 L60 900 L342.4 867.8 L757 226 Z"
-            fill="#C3DB4E"
-          />
-          <path
-            d="M1300 700 L1259.3 768.5 C1206.1 807.6 1151.5 851.1 1103.9 895.8 C995.8 997.3 933.6 1076.8 864.5 1154.3 L864.5 1300 L1300 1300 Z"
-            fill="#6E9A34"
-          />
-        </g>
-      </g>
+      <g transform="translate(123 128) scale(0.15359) translate(-785.88 -679.0)">{sphereGroup}</g>
       <g transform="rotate(-22 123 128)">
         <g clipPath={`url(#${front})`}>
           <ellipse
@@ -90,6 +104,18 @@ export function BrandMark({ className = "gd-mark" }: { className?: string }): Re
 
 /** "Gravit" "Design" [Next]: the wordmark, as text (Manrope, next.css). */
 export function BrandWordmark(): ReactNode {
+  if (features.appName) {
+    const name = features.appName;
+    const space = name.indexOf(" ");
+    const boldPart = space > 0 ? name.slice(0, space) : name;
+    const restPart = space > 0 ? name.slice(space) : "";
+    return (
+      <span className="gd-word" aria-label={name}>
+        <b>{boldPart}</b>
+        {restPart ? <span>{restPart}</span> : null}
+      </span>
+    );
+  }
   return (
     <span className="gd-word" aria-label="GravitDesign Next">
       <b>Gravit</b>

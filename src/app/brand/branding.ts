@@ -24,6 +24,7 @@
  * Until initBranding() runs (unit tests, which never boot the page) the
  * app is classic, so code that asks keeps its old behaviour.
  */
+import { features } from "../features.ts";
 import { LocalStorageKeys } from "../storage/local-storage.ts";
 
 export type Branding = "next" | "classic";
@@ -63,6 +64,8 @@ export interface BrandingSources {
   override: unknown;
   /** The raw localStorage value of BRANDING_STORAGE_KEY (JSON text) or null. */
   stored: string | null;
+  /** Whether `?branding=...` query parameter overrides are enabled. */
+  allowQuery?: boolean;
 }
 
 /** The look, and whether the query's choice is to be stored. */
@@ -80,8 +83,13 @@ function parseStored(raw: string | null): unknown {
   }
 }
 
-export function resolveBranding({ search, override, stored }: BrandingSources): BrandingDecision {
-  const query = new URLSearchParams(search).get(BRANDING_QUERY);
+export function resolveBranding({
+  search,
+  override,
+  stored,
+  allowQuery = features.brandingQueryParam,
+}: BrandingSources): BrandingDecision {
+  const query = allowQuery ? new URLSearchParams(search).get(BRANDING_QUERY) : null;
   if (isBranding(query)) return { branding: query, store: query };
   if (isBranding(override)) return { branding: override, store: null };
   const saved = parseStored(stored);
@@ -124,6 +132,7 @@ export function isNextBranding(): boolean {
 
 /** "GravitDesign Next" or "Gravit Designer": the window title suffix and the about text. */
 export function productName(): string {
+  if (features.appName) return features.appName;
   return PRODUCT_NAME[active];
 }
 

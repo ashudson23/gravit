@@ -4,10 +4,15 @@
  * designer builds its menus.
  */
 import type { Action } from "../actions/action.ts";
+import { features } from "../features.ts";
 import { isNextBranding } from "./branding.ts";
 import { OpenLegacyAction } from "./open-legacy-action.ts";
 import { ShowIntroAction } from "./show-intro-action.ts";
 
 export function brandActions(): Action[] {
-  return isNextBranding() ? [new ShowIntroAction(), new OpenLegacyAction()] : [];
+  if (!isNextBranding()) return [];
+  const actions: Action[] = [];
+  if (features.introDialog) actions.push(new ShowIntroAction());
+  if (features.helpMenu) actions.push(new OpenLegacyAction());
+  return actions;
 }

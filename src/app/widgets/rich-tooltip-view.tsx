@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Key, type KeyValue } from "../../engine/core/key.ts";
 import { Locale } from "../../engine/core/locale/locale.ts";
 import { LocaleKey } from "../../engine/core/locale/locale-key.ts";
+import { features } from "../features.ts";
 
 export interface RichTooltipContentProps {
   title: unknown;
@@ -36,13 +37,15 @@ export function RichTooltipContent(props: RichTooltipContentProps): ReactNode {
       }</a>`
     : "";
   const description = props.description ? `${String(props.description)} ${link}` : link;
+  const showVideo = features.tooltipVideos && enhanced && hasLength(video);
   const [videoShown, setVideoShown] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   useEffect(() => {
-    if (!(enhanced && video)) return;
+    if (!showVideo) return;
     const timer = setTimeout(() => setVideoShown(true), props.videoTimeout as number);
     return () => clearTimeout(timer);
-  }, [enhanced, video, props.videoTimeout]);
+  }, [showVideo, props.videoTimeout]);
   const withShortcut = hasLength(shortcut);
   return (
     <div className={wrapperClass(props.isPro)}>
@@ -67,7 +70,7 @@ export function RichTooltipContent(props: RichTooltipContentProps): ReactNode {
           dangerouslySetInnerHTML={{ __html: description }}
         />
       ) : null}
-      {enhanced && hasLength(video) ? (
+      {showVideo && !videoFailed ? (
         <div
           className={videoLoaded ? "g-tooltip-content-video" : "g-tooltip-content-video loading"}
         >
@@ -79,6 +82,7 @@ export function RichTooltipContent(props: RichTooltipContentProps): ReactNode {
               autoPlay
               loop
               onLoadedData={() => setVideoLoaded(true)}
+              onError={() => setVideoFailed(true)}
             />
           ) : null}
         </div>

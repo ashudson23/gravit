@@ -43,6 +43,7 @@ import {
 import { SceneWidget } from "../../editor/view/scene-widget.ts";
 import type { Action } from "../actions/action.ts";
 import { config } from "../config.ts";
+import { features } from "../features.ts";
 import { Category } from "../actions/category.ts";
 import { MagnificationAction } from "../actions/view/magnification-action.ts";
 import { Document } from "../document/document.ts";
@@ -445,8 +446,9 @@ export class Toolbar {
     );
     this._htmlElement.append(arrange);
     const actions = el("div", "section", "compound-section", "action-section");
+    if (features.symbols)
+      actions.append(this._createLabelButton({ action: action(ToolbarActionIds.CreateSymbol) }));
     actions.append(
-      this._createLabelButton({ action: action(ToolbarActionIds.CreateSymbol) }),
       this._createLabelButton({ action: action(ToolbarActionIds.ConvertToPath) }),
       this._createLabelButton({ action: action(ToolbarActionIds.VectorizeBorder) }),
     );
@@ -1146,7 +1148,7 @@ export class Toolbar {
     menu.createAddDivider();
     menu.createAddItem(d.getAction(ToolbarActionIds.ShowGrid));
     menu.createAddItem(d.getAction(ToolbarActionIds.ShowGuideLines));
-    menu.createAddItem(d.getAction(ToolbarActionIds.ShowSymbolLabels));
+    if (features.symbols) menu.createAddItem(d.getAction(ToolbarActionIds.ShowSymbolLabels));
     return menu;
   }
 

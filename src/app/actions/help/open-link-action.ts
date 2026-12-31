@@ -1,5 +1,6 @@
 // Old: designer.browser.dev.js module 1621 (GOpenLinkAction).
 import { LocaleKey } from "../../../engine/core/locale/locale-key.ts";
+import { features } from "../../features.ts";
 import { Action } from "../action.ts";
 import type { Category } from "../category.ts";
 import { gContainer } from "../host.ts";
@@ -47,6 +48,14 @@ export class OpenLinkAction extends Action {
 
   override getGroup(): string {
     return this._group;
+  }
+
+  override isAvailable(): boolean {
+    return features.helpMenu;
+  }
+
+  override isVisible(): boolean {
+    return features.helpMenu;
   }
 
   override isEnabled(): boolean {

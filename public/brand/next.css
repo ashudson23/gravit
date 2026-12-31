@@ -131,6 +131,19 @@ html[data-branding="next"]
   > .option-subtitle {
   color: rgba(244, 243, 248, 0.62);
 }
+
+html[data-branding="next"][data-legacy-icon="true"] {
+  & .g-dialog.g-new-document-dialog
+  > .g-dialog-content
+  > .sidebar
+  > .sidebar-options
+  > .option
+  > .option-text
+  > .option-subtitle {
+    display: none;
+  }
+}
+
 /* Option icons: a bare line glyph instead of the old colour tiles; the
    active option's glyph takes the yellow of its marker. */
 html[data-branding="next"]

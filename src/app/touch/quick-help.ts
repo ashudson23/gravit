@@ -15,6 +15,7 @@ import { LocaleKey } from "../../engine/core/locale/locale-key.ts";
 import { Point } from "../../engine/math/point.ts";
 import { Rect, type RectSide } from "../../engine/math/rect.ts";
 import { css, outerHeight, outerWidth } from "../shell/dom.ts";
+import { features } from "../features.ts";
 import { designer } from "../shell/globals.ts";
 import { offset } from "../widgets/dom-helpers.ts";
 
@@ -301,7 +302,11 @@ export class QuickHelp {
 
   _update(): void {
     this._createStaticTooltips();
-    for (const tip of QUICK_HELP_TIPS) this._createDynamicTooltip(tip);
+    for (const tip of QUICK_HELP_TIPS) {
+      if (!features.libraries && tip.i18n === "text.libraries") continue;
+      if (!features.symbols && tip.i18n === "text.symbols") continue;
+      this._createDynamicTooltip(tip);
+    }
   }
 
   _createStaticTooltips(): void {

@@ -119,6 +119,10 @@ html[data-branding="next"][data-gd-theme="dark"] {
   --rd-mark: url("mark-on-dark.svg");
 }
 
+html[data-branding="next"][data-legacy-icon="true"] {
+  --rd-mark: url("/assets/img/brand/logo.svg");
+}
+
 /* ---- Header and menu bar ---- */
 
 html[data-branding="next"] #header {
@@ -834,6 +838,10 @@ html[data-branding="next"] .g-overlay:not(.g-tooltip-content-overlay) {
   border-color: var(--rd-surface-border);
   border-radius: var(--rd-radius-popover);
   box-shadow: var(--rd-shadow-popover);
+  & > * {
+    border-radius: inherit;
+    overflow: auto;
+  }
 }
 
 /* The color chooser: its header and palette tabs follow the sidebars. */

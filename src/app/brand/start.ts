@@ -4,6 +4,7 @@
  * the theme) and once it is ready (the introduction on the first start,
  * and the theme following the device while none is chosen).
  */
+import { features } from "../features.ts";
 import { designer } from "../shell/globals.ts";
 import { setTheme } from "../themes/theme.ts";
 import { initBranding, isNextBranding } from "./branding.ts";
@@ -21,5 +22,5 @@ export function afterAppStarted(): void {
       () => designer().getSetting("theme"),
       () => setTheme("default", designer().getWindows(), () => designer().relayout()),
     );
-  IntroDialog.showOnFirstStart();
+  if (features.introDialog) IntroDialog.showOnFirstStart();
 }

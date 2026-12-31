@@ -32,6 +32,7 @@ import { SelectTool } from "../../editor/tools/select-tool.ts";
 import { ToolChangedEvent } from "../../editor/tools/tool-manager.ts";
 import type { Tool } from "../../editor/tools/tool.ts";
 import { initAccordion } from "../widgets/accordion.ts";
+import { features } from "../features.ts";
 import { DocumentEvent } from "../document/document-event.ts";
 import type { Document } from "../document/document.ts";
 import { designer } from "../shell/globals.ts";
@@ -127,6 +128,7 @@ export function buildProperties(
   pending.length = 0;
   const out: Properties[] = [];
   for (const entry of table) {
+    if (!features.symbols && entry.name === "GSymbolProperties") continue;
     const cls = lateExport<PropertiesClass>(entry.file, entry.exportName);
     if (typeof cls !== "function") {
       pending.push(`${entry.name} (${entry.module}, ${entry.file} ${entry.exportName})`);
